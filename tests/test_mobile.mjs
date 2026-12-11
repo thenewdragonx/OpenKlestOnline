@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {fitCell,adjacentWord} from '../webapp/static/openklest/mobile.mjs';
+assert.equal(fitCell(320,10),31);
+assert.equal(fitCell(320,30),24);
+assert.equal(fitCell(1000,5),56);
+assert.equal(fitCell(320,0),32);
+const words=[{}, {}, {}];
+assert.equal(adjacentWord(words,null,1),words[0]);
+assert.equal(adjacentWord(words,null,-1),words[2]);
+assert.equal(adjacentWord(words,words[2],1),words[0]);
+assert.equal(adjacentWord(words,words[0],-1),words[2]);
+assert.equal(adjacentWord([],null,1),null);
+console.log('9 mobile assertions passed');

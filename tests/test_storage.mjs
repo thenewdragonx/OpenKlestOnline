@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {read,save,snapshot,restore,mark,defaults} from '../webapp/static/openklest/storage.mjs';
+import {Game} from '../webapp/static/openklest/game.mjs';import {choose} from '../webapp/static/openklest/catalog.mjs';
+const id='a'.repeat(64),other='b'.repeat(64), words=[{answer:'КОТ',cells:[[0,0],[0,1],[0,2]]}];
+const memory=()=>({value:null,getItem(){return this.value},setItem(k,v){this.value=v}});
+test('Сохранение и чтение',()=>{const m=memory(),s=defaults();s.zoom=42;s.language='0';assert.ok(save(m,s));assert.deepEqual(read(m),s)});
+test('Отказ хранилища',()=>{assert.deepEqual(read(undefined),defaults());assert.equal(save(undefined,defaults()),false)});
+test('Поврежденный JSON',()=>{const m=memory();m.value='{';assert.deepEqual(read(m),defaults())});
+test('Восстановление букв и времени',()=>{const g=new Game(words);g.put('0,0','к');g.started-=42000;const h=new Game(words);restore(h,snapshot(id,g));assert.equal(h.values.get('0,0'),'К');assert.ok(h.seconds>=42)});
+test('Некорректные клетки',()=>{const g=new Game(words);restore(g,{letters:[['9,9','А'],['0,0','123'],null],seconds:-5});assert.equal(g.values.size,0);assert.equal(g.seconds,0)});
+test('История без дубликатов',()=>{const s=defaults();mark(s,id);mark(s,id);mark(s,'bad');assert.deepEqual(s.completed,[id])});
+test('Приоритет неразгаданных',()=>{assert.equal(choose({schema:1,languages:{1:[id,other]}},'1',null,()=>0,[id]),other)});
+test('После исчерпания коллекции',()=>{assert.equal(choose({schema:1,languages:{1:[id,other]}},'1',id,()=>0,[id,other]),other)});
+test('Завершенная игра восстанавливается',()=>{const g=new Game(words);for(const k of g.answers.keys())g.hint(k);const h=new Game(words);restore(h,snapshot(id,g));assert.ok(h.complete);assert.notEqual(h.finished,null)});

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {selectWord} from '../webapp/static/openklest/selection.mjs';
+const h={cells:[[0,0],[0,1]]},v={cells:[[0,0],[1,0]]},words=[h,v];
+assert.equal(selectWord(words,0,0,null),h);
+assert.equal(selectWord(words,0,0,h,true),v);
+assert.equal(selectWord(words,0,0,v,true),h);
+assert.equal(selectWord(words,0,0,v),v);
+assert.equal(selectWord(words,0,1,v),h);
+assert.equal(selectWord(words,2,2,h),null);
+console.log('6 проверок выбора слова пройдены');

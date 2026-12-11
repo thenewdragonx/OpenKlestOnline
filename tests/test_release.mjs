@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {Game} from '../webapp/static/openklest/game.mjs';
+test('счётчик правильных букв при повторном вводе',()=>{const g=new Game([{answer:'AB',cells:[[0,0],[0,1]]}]);g.put('0,0','A');g.put('0,0','A');assert.equal(g.correctCount,1);g.put('0,0','X');assert.equal(g.correctCount,0);g.hint('0,0');g.hint('0,1');assert(g.complete);g.erase('0,0');assert(!g.complete);g.erase('0,0');assert.equal(g.correctCount,1);});
+test('большая сетка',()=>{const g=new Game(Array.from({length:100},(_,y)=>({answer:'A'.repeat(100),cells:Array.from({length:100},(_,x)=>[y,x])})));for(const k of g.answers.keys())g.hint(k);assert(g.complete);assert.equal(g.correctCount,10000);});

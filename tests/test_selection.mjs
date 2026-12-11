@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {choose} from '../webapp/static/openklest/catalog.mjs';
+const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),i={schema:1,languages:{1:[a,b],0:[c]}};
+assert.equal(choose(i,'1',null,()=>0),a);
+assert.equal(choose(i,'1',a,()=>0),b);
+assert.equal(choose(i,'0',c,()=>0),c);
+assert.equal(choose(i,'all',a,()=>0),c);
+assert.throws(()=>choose(i,'9'));
+assert.throws(()=>choose({schema:2},'1'));
+assert.throws(()=>choose({schema:1,languages:{1:['../bad']}},'1'));
+console.log('7 assertions passed');
