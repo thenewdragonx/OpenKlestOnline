@@ -1,0 +1,36 @@
+name: OpenKlest checks
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: node --test tests/*.mjs
+      - run: python manage.py check && python manage.py test tests.django_integration
+        env:
+          OPENKLEST_DEBUG: '1'
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          python tests/serve_fixture.py &
+          trap "kill $!" EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          python tests/browser_smoke.py http://127.0.0.1:8765/ ${{ matrix.browser }}
